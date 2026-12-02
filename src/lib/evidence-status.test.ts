@@ -41,12 +41,15 @@ describe("evidence status matrix", () => {
 
   it("does not count an expired temporary policy as current verification", () => {
     const current = buildEvidenceStatusRegion(snapshot.manifest, details, "ASIA", "2026-08-20");
-    const expired = buildEvidenceStatusRegion(snapshot.manifest, details, "ASIA", "2027-01-01");
+    const extended = buildEvidenceStatusRegion(snapshot.manifest, details, "ASIA", "2027-12-31");
+    const expired = buildEvidenceStatusRegion(snapshot.manifest, details, "ASIA", "2028-01-01");
     const currentSwissRow = current.rows.find(({ passportCode }) => passportCode === "CH")!;
+    const extendedSwissRow = extended.rows.find(({ passportCode }) => passportCode === "CH")!;
     const expiredSwissRow = expired.rows.find(({ passportCode }) => passportCode === "CH")!;
     const koreaIndex = current.destinations.findIndex(({ code }) => code === "KR");
 
     expect(currentSwissRow.cells[koreaIndex].slice(0, 2)).toEqual(["visa_free", 1]);
+    expect(extendedSwissRow.cells[koreaIndex].slice(0, 2)).toEqual(["visa_free", 1]);
     expect(expiredSwissRow.cells[koreaIndex]).toEqual(["visa_free", 0, -1, 0, 0, 0, 0]);
   });
 
