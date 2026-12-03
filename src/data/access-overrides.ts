@@ -14,6 +14,7 @@ import {
   TRINIDAD_AND_TOBAGO_EVISA_ORDINARY_PASSPORT_CODES,
   UNITED_KINGDOM_VISITOR_VISA_CODES,
   VANUATU_VOA_ORDINARY_PASSPORT_CODES,
+  VISA_POLICY_EVIDENCE,
 } from "./visa-evidence";
 
 export interface VerifiedAccessOverride {
@@ -34,11 +35,32 @@ export const US_PP10998_ENTRY_RESTRICTED_PASSPORT_CODES = [
 
 export const US_PP10998_DESTINATION_CODES = ["US", "GU", "MP", "PR", "VI"] as const;
 
+function waiverContinuationOverrides(prefix: string, destinationCode: string, sourceUrl: string) {
+  return VISA_POLICY_EVIDENCE
+    .filter(({ id }) => id.startsWith(prefix))
+    .flatMap((policy) => (policy.passportCodes ?? []).map((passportCode) => ({
+      passportCode,
+      destinationCode,
+      status: policy.status,
+      reason: policy.summary,
+      sourceUrl,
+      reviewedAt: "2026-12-02",
+      effectiveFrom: policy.effectiveFrom,
+      effectiveTo: policy.effectiveTo,
+    })));
+}
+
 /**
  * Corrections where a current destination authority is more specific than the
  * upstream category. Prefer a reviewed policy cohort over duplicated pairs.
  */
 export const VERIFIED_ACCESS_OVERRIDES: readonly VerifiedAccessOverride[] = [
+  // The successors govern only their reviewed time windows, without altering
+  // older evidence or silently applying the waivers after their new endpoints.
+  ...waiverContinuationOverrides("pass422-kr-keta-exemption-", "KR",
+    "https://overseas.mofa.go.kr/ch-en/brd/m_23429/view.do?seq=22"),
+  ...waiverContinuationOverrides("pass423-cn-unilateral-ordinary-waiver-extension-2028", "CN",
+    "https://sa.china-embassy.gov.cn/eng/gdxw/202612/t20261201_12070884.htm"),
   ...THAILAND_2026_VISITOR_POLICIES.flatMap((policy) => (policy.passportCodes ?? []).map((passportCode) => ({
     passportCode,
     destinationCode: "TH" as const,

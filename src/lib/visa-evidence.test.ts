@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import fallbackSnapshot from "@/data/fallback.json";
 import { VERIFIED_ACCESS_OVERRIDES } from "@/data/access-overrides";
 import { REVIEWED_UNKNOWN_OVERRIDES } from "@/data/reviewed-unknown-overrides";
@@ -72,6 +72,7 @@ import {
   VISA_POLICY_EVIDENCE,
 } from "@/data/visa-evidence";
 import type { DataSnapshot } from "./types";
+import { applyVerifiedAccessOverrides } from "./passport";
 import {
   couldBeVisaRelationshipSlug,
   destinationSlug,
@@ -699,9 +700,44 @@ describe("official visa evidence", () => {
       .filter(({ destination }) => destination.code === "KR");
     expect(southKoreaPairs).toHaveLength(199);
     expect(getVisaRelationshipEvidence("CH", "KR", "visa_free", "2026-08-20").supportsCurrentStatus).toBe(true);
-    expect(getVisaRelationshipEvidence("CH", "KR", "visa_free", "2027-01-01").supportsCurrentStatus).toBe(false);
     expect(getVisaRelationshipEvidence("CL", "KR", "eta").supportsCurrentStatus).toBe(true);
     expect(getVisaRelationshipEvidence("AF", "KR", "visa_required").supportsCurrentStatus).toBe(true);
+  });
+
+  it("preserves all 24 temporary K-ETA exemptions through 2027 with the source-specific stays", () => {
+    const groups = [
+      [SOUTH_KOREA_TEMPORARY_KETA_EXEMPT_90_DAY_CODES, "Up to 90 days", 90],
+      [SOUTH_KOREA_TEMPORARY_KETA_EXEMPT_THREE_MONTH_CODES, "Up to three months", undefined],
+      [["CA"], "Up to six months", undefined],
+    ] as const;
+    const archived = getVisaRelationshipEvidence("CH", "KR", "visa_free", "2026-12-31");
+    expect(archived.allowedStays).toEqual([{ label: "Up to three months", basis: "per_visit" }]);
+    expect(archived.policies).toContainEqual(expect.objectContaining({
+      id: "south-korea-keta-temporary-exemption-three-month", effectiveTo: "2026-12-31",
+    }));
+    try {
+      vi.useFakeTimers();
+      for (const [codes, label, maxDays] of groups) {
+        for (const code of codes) {
+          const upstream = { ...snapshot.passports[code], statuses: { ...snapshot.passports[code].statuses, KR: "eta" as const } };
+          for (const date of ["2027-01-01", "2027-12-31"]) {
+            vi.setSystemTime(new Date(`${date}T12:00:00Z`));
+            const status = applyVerifiedAccessOverrides(upstream).statuses.KR;
+            expect(status).toBe("visa_free");
+            const evidence = getVisaRelationshipEvidence(code, "KR", status, date);
+            expect(evidence.supportsCurrentStatus).toBe(true);
+            expect(evidence.allowedStays).toEqual([{ label, basis: "per_visit", ...(maxDays ? { maxDays } : {}) }]);
+          }
+          vi.setSystemTime(new Date("2028-01-01T12:00:00Z"));
+          expect(applyVerifiedAccessOverrides(upstream).statuses.KR).toBe("eta");
+          expect(getVisaRelationshipEvidence(code, "KR", "visa_free", "2028-01-01").supportsCurrentStatus).toBe(false);
+        }
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(getVisaRelationshipEvidence("CL", "KR", "eta", "2027-01-01").policies
+      .some(({ id }) => id.startsWith("pass422-"))).toBe(false);
   });
 
   it("covers Israel's ordinary-passport ETA and visitor-visa baseline", () => {
@@ -1248,6 +1284,47 @@ describe("official visa evidence", () => {
     expect(getVisaRelationshipEvidence("AF", "CN", "visa_required").supportsCurrentStatus).toBe(true);
     expect(getVisaRelationshipEvidence("HK", "CN", snapshot.passports.HK.statuses.CN).supportsCurrentStatus).toBe(false);
     expect(getVisaRelationshipEvidence("CN", "CN", "citizenship").supportsCurrentStatus).toBe(true);
+  });
+
+  it("keeps the existing 49 China waiver passports eligible through 2028, without extending Brunei's undated rule", () => {
+    const former = VISA_POLICY_EVIDENCE.find(({ id }) => id === "china-unilateral-ordinary-passport-waiver-through-2026");
+    const continuation = VISA_POLICY_EVIDENCE.find(({ id }) => id === "pass423-cn-unilateral-ordinary-waiver-extension-2028");
+    const cohort = [...(former?.passportCodes ?? []), "RU"].sort();
+    expect(cohort).toHaveLength(49);
+    expect(continuation).toMatchObject({
+      announcedOn: "2026-12-01",
+      effectiveFrom: "2027-01-01",
+      effectiveTo: "2028-12-31",
+      passportCodes: cohort,
+    });
+    for (const code of cohort) {
+      expect(getVisaRelationshipEvidence(code, "CN", "visa_free", "2026-12-31").supportsCurrentStatus).toBe(true);
+      for (const date of ["2027-01-01", "2028-12-31"]) {
+        const evidence = getVisaRelationshipEvidence(code, "CN", "visa_free", date);
+        expect(evidence.supportsCurrentStatus).toBe(true);
+        expect(evidence.allowedStays).toEqual([
+          { label: "Up to 30 days from the day after entry", basis: "per_visit", maxDays: 30 },
+        ]);
+      }
+      expect(getVisaRelationshipEvidence(code, "CN", "visa_free", "2029-01-01").supportsCurrentStatus).toBe(false);
+    }
+    try {
+      vi.useFakeTimers();
+      const swiss = snapshot.passports.CH;
+      const upstream = { ...swiss, statuses: { ...swiss.statuses, CN: "visa_required" as const } };
+      for (const date of ["2027-01-01", "2028-12-31"]) {
+        vi.setSystemTime(new Date(`${date}T12:00:00Z`));
+        expect(applyVerifiedAccessOverrides(upstream).statuses.CN).toBe("visa_free");
+      }
+      vi.setSystemTime(new Date("2029-01-01T12:00:00Z"));
+      expect(applyVerifiedAccessOverrides(upstream).statuses.CN).toBe("visa_required");
+    } finally {
+      vi.useRealTimers();
+    }
+    const brunei = getVisaRelationshipEvidence("BN", "CN", "visa_free", "2029-01-01");
+    expect(brunei.supportsCurrentStatus).toBe(true);
+    expect(brunei.policies).not.toContain(continuation);
+    expect(getVisaRelationshipEvidence("SG", "CN", "visa_free", "2028-12-31").policies).not.toContain(continuation);
   });
 
   it("covers the reviewed Bhutan, Bangladesh, and Pakistan routes", () => {
@@ -5679,6 +5756,7 @@ describe("official visa evidence", () => {
       "pressocm.gov.kh",
       "akp.gov.kh",
       "kh.china-embassy.gov.cn",
+      "sa.china-embassy.gov.cn",
       "www.gcs.gov.mo",
       "digital.gov.kg",
       "docstore.ohchr.org",

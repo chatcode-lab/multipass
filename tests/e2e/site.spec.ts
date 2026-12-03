@@ -975,7 +975,46 @@ test("destination and relationship pages expose official evidence and Markdown",
   await expect(page.getByRole("link", { name: /Register on the official Hong Kong government portal/ })).toHaveAttribute("href", /gov\.hk/);
 });
 
-test("relationship URLs keep bare placeholders excluded but index sourced corrections", async ({ page, request }) => {
+test("waiver extensions are visible without changing current visa-free status", async ({ page, request }) => {
+  const today = new Date().toISOString().slice(0, 10);
+  test.skip(today > "2027-12-31", "The dated extensions are covered at their boundaries in the unit suite.");
+  for (const { path, title, source, apiPath, id, effectiveTo } of [
+    {
+      path: "/switzerland-south-korea-visa-free",
+      title: "2027 temporary K-ETA exemption: up to three months",
+      source: "bbsSn=332884",
+      apiPath: "/api/v1/visa/CH/KR",
+      id: "pass422-kr-keta-exemption-three-months-2027",
+      effectiveTo: "2027-12-31",
+    },
+    {
+      path: "/france-china-visa-free",
+      title: "Unilateral 30-day ordinary-passport waiver extended through 2028",
+      source: "t20261201_12070884.htm",
+      apiPath: "/api/v1/visa/FR/CN",
+      id: "pass423-cn-unilateral-ordinary-waiver-extension-2028",
+      effectiveTo: "2028-12-31",
+    },
+  ]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { name: title })).toBeVisible();
+    await expect(page.locator(`a[href*="${source}"]`).first()).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /^index,/);
+
+    const markdown = await request.get(`${path}.md`);
+    expect(markdown.ok()).toBe(true);
+    expect(await markdown.text()).toContain(title);
+
+    const api = await request.get(apiPath);
+    expect(api.ok()).toBe(true);
+    const body = await api.json();
+    expect(body.status).toBe("visa_free");
+    expect(body.supportsCurrentStatus).toBe(true);
+    expect(body.policies).toContainEqual(expect.objectContaining({ id, effectiveTo }));
+  }
+});
+
+test("relationship indexing follows evidence and the correction review deadline", async ({ page, request }) => {
   await page.goto("/belgium-afghanistan-evisa");
   await expect(page).toHaveURL(/\/belgium-afghanistan-visa$/);
   await expect(page.getByText("Official-source review pending", { exact: true })).toBeVisible();
@@ -1006,11 +1045,19 @@ test("relationship URLs keep bare placeholders excluded but index sourced correc
   await expect(page.getByText("Imported classification withheld", { exact: true })).toBeVisible();
   await expect(page.getByText(/No single replacement category is established/)).toBeVisible();
   await expect(page.locator('a[href="https://www.evisa.gov.az/en/countries"]')).toBeVisible();
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "index,follow,max-image-preview:large");
+  const correctionApi = await request.get("/api/v1/visa/XK/AZ");
+  expect(correctionApi.ok()).toBe(true);
+  const { reviewedCorrection } = await correctionApi.json();
+  expect(reviewedCorrection.recheckBy).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  const indexable = new Date().toISOString().slice(0, 10) <= reviewedCorrection.recheckBy;
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    "content", indexable ? "index,follow,max-image-preview:large" : "noindex,follow",
+  );
   await expect(page).toHaveTitle(/Visa requirements/);
-  expect(xml).toContain("<loc>https://multipassrank.com/kosovo-azerbaijan-status-unknown</loc>");
+  expect(xml.includes("<loc>https://multipassrank.com/kosovo-azerbaijan-status-unknown</loc>")).toBe(indexable);
   const correctionMarkdown = await request.get("/kosovo-azerbaijan-status-unknown.md");
-  expect(correctionMarkdown.headers()["x-robots-tag"]).toBeUndefined();
+  expect(correctionMarkdown.ok()).toBe(true);
+  expect(correctionMarkdown.headers()["x-robots-tag"]).toBe(indexable ? undefined : "noindex, follow");
   expect(await correctionMarkdown.text()).toContain("classification is withheld pending clarification");
 });
 
