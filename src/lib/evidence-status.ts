@@ -8,6 +8,7 @@ import {
 import { getReviewedUnknownOverrides } from "@/data/reviewed-unknown-overrides";
 import { allowedStayApplies, conditionalEvidenceApplies, destinationSlug, policyApplies } from "./visa-evidence";
 import type { AccessStatus, PassportAccess, Region, SnapshotManifest } from "./types";
+import { readVisaPolicyClock } from "./visa-policy-clock";
 
 export type EvidenceStatusCell = readonly [
   status: AccessStatus,
@@ -90,17 +91,17 @@ function isPolicyActive(
 function buildEvidenceByRelationship(
   manifest: SnapshotManifest,
   destinationCodes: Set<string>,
-  asOf: string,
+  dateFor: (passport: string, destination: string) => string,
 ): Map<string, EvidenceAccumulator> {
   const sourceById = new Map(OFFICIAL_VISA_SOURCES.map((source) => [source.id, source]));
   const evidenceByRelationship = new Map<string, EvidenceAccumulator>();
 
   for (const policy of VISA_POLICY_EVIDENCE) {
-    if (!isPolicyActive(policy, asOf)) continue;
     for (const destinationCode of policy.destinationCodes) {
       if (!destinationCodes.has(destinationCode)) continue;
       for (const passport of manifest.passports) {
-        if (!policyApplies(policy, passport.code, destinationCode)) continue;
+        if (!policyApplies(policy, passport.code, destinationCode)
+          || !isPolicyActive(policy, dateFor(passport.code, destinationCode))) continue;
         const key = `${passport.code}:${destinationCode}:${policy.status}`;
         const accumulator = evidenceByRelationship.get(key) ?? {
           policyIds: new Set<string>(),
@@ -191,12 +192,14 @@ function bucket(count: number, total: number): EvidenceCompletionBucket {
 export function buildEvidenceCompletionSummary(
   manifest: SnapshotManifest,
   details: Record<string, PassportAccess>,
-  asOf = new Date().toISOString().slice(0, 10),
+  day?: string,
 ): EvidenceCompletionSummary {
+  const clock = readVisaPolicyClock();
+  const asOf = day ?? clock.utcDate;
   const evidenceByRelationship = buildEvidenceByRelationship(
     manifest,
     new Set(manifest.destinations.map(({ code }) => code)),
-    asOf,
+    day ? () => day : clock.dateFor,
   );
   const characterizationByRelationship = buildCharacterizationByRelationship(
     manifest,
@@ -246,11 +249,13 @@ export function buildEvidenceStatusRegion(
   manifest: SnapshotManifest,
   details: Record<string, PassportAccess>,
   region: Region,
-  asOf = new Date().toISOString().slice(0, 10),
+  day?: string,
 ): EvidenceStatusRegion {
+  const clock = readVisaPolicyClock();
+  const asOf = day ?? clock.utcDate;
   const destinations = manifest.destinations.filter((destination) => destination.region === region);
   const destinationCodes = new Set(destinations.map(({ code }) => code));
-  const evidenceByRelationship = buildEvidenceByRelationship(manifest, destinationCodes, asOf);
+  const evidenceByRelationship = buildEvidenceByRelationship(manifest, destinationCodes, day ? () => day : clock.dateFor);
   const characterizationByRelationship = buildCharacterizationByRelationship(manifest, destinationCodes, asOf);
 
   const dates = [...new Set([
@@ -327,6 +332,6 @@ export function buildEvidenceStatusRegion(
       percent: total ? Number(((verified / total) * 100).toFixed(1)) : 0,
       characterizedPercent: total ? Number((((verified + characterized) / total) * 100).toFixed(1)) : 0,
     },
-    overall: buildEvidenceCompletionSummary(manifest, details, asOf),
+    overall: buildEvidenceCompletionSummary(manifest, details, day),
   };
 }

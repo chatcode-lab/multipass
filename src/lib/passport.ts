@@ -17,6 +17,7 @@ import {
 import { VERIFIED_ACCESS_OVERRIDES } from "@/data/access-overrides";
 import { getReviewedUnknownOverrides } from "@/data/reviewed-unknown-overrides";
 import { ACCESS_EASE_WEIGHT, canonicalCountryName, slugifyCountry } from "./passport-shared";
+import { readVisaPolicyClock } from "./visa-policy-clock";
 
 export { ACCESS_EASE_WEIGHT, STATUS_META, slugifyCountry } from "./passport-shared";
 
@@ -128,13 +129,12 @@ export function normalizePassportAccessIdentity(detail: PassportAccess): Passpor
   return name === detail.name ? detail : { ...detail, name };
 }
 
-export function applyVerifiedAccessOverrides(detail: PassportAccess): PassportAccess {
-  const today = new Date().toISOString().slice(0, 10);
-  const applicable = VERIFIED_ACCESS_OVERRIDES.filter(({ passportCode, effectiveFrom, effectiveTo }) =>
-    passportCode === detail.code
-    && (!effectiveFrom || effectiveFrom <= today)
-    && (!effectiveTo || effectiveTo >= today)
-  );
+export function applyVerifiedAccessOverrides(detail: PassportAccess, clock = readVisaPolicyClock()): PassportAccess {
+  const applicable = VERIFIED_ACCESS_OVERRIDES.filter(({ passportCode, destinationCode, effectiveFrom, effectiveTo }) => {
+    if (passportCode !== detail.code) return false;
+    const today = clock.dateFor(passportCode, destinationCode);
+    return (!effectiveFrom || effectiveFrom <= today) && (!effectiveTo || effectiveTo >= today);
+  });
   if (!applicable.length) return detail;
 
   const statuses = { ...detail.statuses };
@@ -152,9 +152,9 @@ export function applyVerifiedAccessOverrides(detail: PassportAccess): PassportAc
   return changed ? { ...detail, statuses, mobilityScore: calculateMobilityScore(statuses) } : detail;
 }
 
-export function applyAccessOverrides(detail: PassportAccess): PassportAccess {
-  const verifiedDetail = applyVerifiedAccessOverrides(detail);
-  const applicable = getReviewedUnknownOverrides().filter(({ passportCode }) => passportCode === verifiedDetail.code);
+export function applyAccessOverrides(detail: PassportAccess, clock = readVisaPolicyClock()): PassportAccess {
+  const verifiedDetail = applyVerifiedAccessOverrides(detail, clock);
+  const applicable = getReviewedUnknownOverrides(clock.utcDate).filter(({ passportCode }) => passportCode === verifiedDetail.code);
   if (!applicable.length) return verifiedDetail;
 
   const statuses = { ...verifiedDetail.statuses };

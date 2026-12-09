@@ -1,7 +1,9 @@
 import { defineMiddleware } from "astro:middleware";
 import { acceptsMarkdown, appendVary, markdownPathFor } from "@/lib/markdown-negotiation";
+import { visaCutoverCacheControl } from "@/lib/visa-policy-clock";
 
 export const onRequest = defineMiddleware(async (context, next) => {
+  const startedAt = Date.now();
   if (context.url.hostname === "www.multipassrank.com") {
     const canonical = new URL(context.url);
     canonical.hostname = "multipassrank.com";
@@ -18,7 +20,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
     : await next();
   const headers = new Headers(response.headers);
   if (markdownPath) headers.set("Vary", appendVary(headers.get("Vary"), "Accept"));
-  const cacheControl = headers.get("Cache-Control");
+  const originalCacheControl = headers.get("Cache-Control");
+  const cacheControl = originalCacheControl && visaCutoverCacheControl(originalCacheControl, startedAt);
+  if (cacheControl && cacheControl !== originalCacheControl) {
+    headers.set("Cache-Control", cacheControl);
+    headers.delete("Cloudflare-CDN-Cache-Control");
+  }
   if (cacheControl?.includes("public") && !headers.has("Cloudflare-CDN-Cache-Control")) {
     const edgeTtl = cacheControl.match(/s-maxage=(\d+)/)?.[1] ?? cacheControl.match(/max-age=(\d+)/)?.[1] ?? "300";
     const staleTtl = cacheControl.match(/stale-while-revalidate=(\d+)/)?.[1] ?? "86400";

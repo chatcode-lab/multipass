@@ -1,0 +1,54 @@
+{
+  "batchId": "pass424-turkiye-montenegro-visa-december-2026",
+  "researchedAt": "2026-12-09",
+  "sources": [
+    {
+      "id": "pass424-tr-mfa-montenegro-ordinary-visas",
+      "title": "Türkiye MFA visa schedule: Montenegro",
+      "url": "https://www.mfa.gov.tr/visa-information-for-foreigners.en.mfa",
+      "publisher": "Ministry of Foreign Affairs of Türkiye",
+      "jurisdiction": "Türkiye",
+      "kind": "government-guidance",
+      "language": "English",
+      "reviewedAt": "2026-12-09",
+      "officialityEvidence": "The destination MFA's Montenegro row sets the ordinary-passport visa requirement from December 7 and separates the official-passport exemption.",
+      "supportingExcerpt": "Ordinary passport holders are required to obtain visa to enter into Türkiye as of 7 December 2026."
+    },
+    {
+      "id": "pass424-me-mfa-turkiye-ordinary-visa-notice",
+      "title": "Montenegro MFA notice: visas to Türkiye from December 7",
+      "url": "https://www.gov.me/clanak/saopstenje-ministarstva-vanjskih-poslova-od-07-decembra-vize-obavezne-za-drzavljane-crne-gore-za-ulazak-u-tursku",
+      "publisher": "Ministry of Foreign Affairs of Montenegro",
+      "jurisdiction": "Montenegro",
+      "kind": "government-guidance",
+      "language": "Montenegrin",
+      "reviewedAt": "2026-12-09",
+      "officialityEvidence": "The issuing government's November 27 notice confirms the date and ordinary-passport scope and directs travellers to the Turkish Embassy for procedure.",
+      "supportingExcerpt": "od 7. decembra 2026. godine, državljani Crne Gore, nosioci običnih pasoša, moraće da pribave vizu za ulazak u Republiku Tursku."
+    }
+  ],
+  "policies": [{
+    "id": "pass424-tr-montenegro-ordinary-prior-visa",
+    "title": "Ordinary Montenegrin passports require a visa from 7 December 2026",
+    "summary": "Montenegrin ordinary-passport holders need a visa before travelling to Türkiye for a short visit.",
+    "status": "visa_required",
+    "destinationCodes": ["TR"],
+    "passportCodes": ["ME"],
+    "announcedOn": "2026-11-27",
+    "effectiveFrom": "2026-12-07",
+    "conditions": [
+      "The 90 days in any 180 days exemption applies to official passports, not to ordinary passports.",
+      "Check the Turkish Embassy's current application instructions. An online consular pre-application is not proof of eVisa eligibility.",
+      "Admission and permitted stay depend on the visa and immigration decision; the former waiver's stay is not carried forward."
+    ],
+    "sourceIds": ["pass424-tr-mfa-montenegro-ordinary-visas", "pass424-me-mfa-turkiye-ordinary-visa-notice"],
+    "confidence": "high"
+  }],
+  "conditional": [],
+  "conflicts": [{
+    "passportCode": "ME", "destinationCode": "TR", "snapshotStatus": "visa_free", "officialStatus": "visa_required",
+    "explanation": "The destination MFA explicitly restored the ordinary-passport visa requirement on December 7.",
+    "sourceIds": ["pass424-tr-mfa-montenegro-ordinary-visas", "pass424-me-mfa-turkiye-ordinary-visa-notice"]
+  }],
+  "unresolved": []
+}

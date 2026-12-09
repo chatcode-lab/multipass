@@ -9,6 +9,7 @@ import {
 } from "@/data/visa-evidence";
 import { getReviewedUnknownOverride, type ReviewedUnknownOverride } from "@/data/reviewed-unknown-overrides";
 import type { AccessStatus, Destination, PassportSummary, SnapshotManifest } from "./types";
+import { readVisaPolicyClock } from "./visa-policy-clock";
 export {
   couldBeVisaRelationshipSlug,
   destinationSlug,
@@ -23,7 +24,9 @@ export {
 const SOURCE_BY_ID = new Map(OFFICIAL_VISA_SOURCES.map((source) => [source.id, source]));
 
 export interface VisaRelationshipEvidence {
+  asOf: string;
   policies: VisaPolicyEvidence[];
+  upcomingPolicy?: VisaPolicyEvidence;
   conditional: ConditionalVisaEvidence[];
   sources: OfficialVisaSource[];
   supportsCurrentStatus: boolean;
@@ -67,7 +70,7 @@ export function getVisaRelationshipEvidence(
   passportCode: string,
   destinationCode: string,
   currentStatus: AccessStatus,
-  asOf = new Date().toISOString().slice(0, 10),
+  asOf = readVisaPolicyClock().dateFor(passportCode, destinationCode),
 ): VisaRelationshipEvidence {
   const reviewedUnknown = currentStatus === "unknown"
     ? getReviewedUnknownOverride(passportCode, destinationCode, asOf)
@@ -75,7 +78,8 @@ export function getVisaRelationshipEvidence(
   const policies = VISA_POLICY_EVIDENCE
     .filter((policy) =>
       policyApplies(policy, passportCode, destinationCode)
-      && (policy.status === currentStatus || Boolean(policy.effectiveTo))
+      && (policy.status === currentStatus || Boolean(policy.effectiveTo)
+        || Boolean(policy.effectiveFrom && policy.effectiveFrom > asOf && policy.announcedOn && policy.announcedOn <= asOf))
     )
     .sort((first, second) => (second.effectiveFrom ?? second.announcedOn ?? "").localeCompare(first.effectiveFrom ?? first.announcedOn ?? ""));
   const conditional = CONDITIONAL_VISA_EVIDENCE
@@ -111,7 +115,12 @@ export function getVisaRelationshipEvidence(
       && candidate.withinDays === rule.withinDays
     ) === index);
   return {
+    asOf,
     policies,
+    upcomingPolicy: policies
+      .filter((policy) => policy.status !== currentStatus && policy.effectiveFrom && policy.effectiveFrom > asOf
+        && policy.announcedOn && policy.announcedOn <= asOf)
+      .at(-1),
     conditional,
     sources,
     supportsCurrentStatus,
@@ -159,16 +168,17 @@ export function officialSourcesForPolicies(policies: readonly VisaPolicyEvidence
 
 export function evidenceRelationshipPairs(
   manifest: SnapshotManifest,
-  asOf = new Date().toISOString().slice(0, 10),
+  asOf?: string,
 ): Array<{ passport: PassportSummary; destination: Destination; status: AccessStatus }> {
+  const clock = readVisaPolicyClock();
   const pairs = new Map<string, { passport: PassportSummary; destination: Destination; status: AccessStatus }>();
   for (const policy of VISA_POLICY_EVIDENCE) {
-    if (!activeDuring(policy, asOf)) continue;
     for (const destinationCode of policy.destinationCodes) {
       const destination = manifest.destinations.find((entry) => entry.code === destinationCode);
       if (!destination) continue;
       for (const passport of manifest.passports) {
         if (!policyApplies(policy, passport.code, destinationCode)) continue;
+        if (!activeDuring(policy, asOf ?? clock.dateFor(passport.code, destinationCode))) continue;
         pairs.set(`${passport.code}:${destinationCode}:${policy.status}`, { passport, destination, status: policy.status });
       }
     }

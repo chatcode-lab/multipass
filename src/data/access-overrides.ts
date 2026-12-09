@@ -55,6 +55,24 @@ function waiverContinuationOverrides(prefix: string, destinationCode: string, so
  * upstream category. Prefer a reviewed policy cohort over duplicated pairs.
  */
 export const VERIFIED_ACCESS_OVERRIDES: readonly VerifiedAccessOverride[] = [
+  {
+    passportCode: "ME",
+    destinationCode: "TR",
+    status: "visa_required",
+    reason: "Türkiye's Foreign Ministry requires ordinary Montenegrin passport holders to obtain a visa before entry from 7 December 2026.",
+    sourceUrl: "https://www.mfa.gov.tr/visa-information-for-foreigners.en.mfa",
+    reviewedAt: "2026-12-09",
+    effectiveFrom: "2026-12-07",
+  },
+  {
+    passportCode: "IN",
+    destinationCode: "MY",
+    status: "evisa",
+    reason: "Malaysia reinstates the advance visa requirement on 1 January 2027; MyVISA lists India for electronic social-visit visa issuance.",
+    sourceUrl: "https://www.kln.gov.my/web/ind_new-delhi/post/-9",
+    reviewedAt: "2026-12-09",
+    effectiveFrom: "2027-01-01",
+  },
   // The successors govern only their reviewed time windows, without altering
   // older evidence or silently applying the waivers after their new endpoints.
   ...waiverContinuationOverrides("pass422-kr-keta-exemption-", "KR",

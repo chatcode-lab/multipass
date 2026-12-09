@@ -7,6 +7,7 @@ import { getDataContext, getPassportAccess, getPassportAccessBatch } from "@/lib
 import { getPassportCollection, getPopularComparison, PASSPORT_COLLECTIONS, passportsInCollection } from "@/lib/geography";
 import { comparePassportSets } from "@/lib/passport";
 import type { AccessStatus, PassportAccess } from "@/lib/types";
+import { hasUpcomingVisaCutover } from "@/lib/visa-policy-clock";
 import {
   couldBeVisaRelationshipSlug,
   getVisaRelationshipEvidence,
@@ -50,7 +51,7 @@ if (relationship && relationshipStatus) {
   const canonicalSlug = visaRelationshipSlug(relationship.passport, relationship.destination, relationshipStatus);
   if (Astro.params.collection !== canonicalSlug) {
     return new Response(null, {
-      status: 308,
+      status: hasUpcomingVisaCutover(relationship.passport.code, relationship.destination.code) ? 307 : 308,
       headers: { Location: `/${canonicalSlug}`, "Cache-Control": "public, max-age=3600" },
     });
   }

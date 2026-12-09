@@ -3945,6 +3945,7 @@ const DATED_POLICY_SUCCESSIONS: Record<string, { codes: string[]; through: strin
   "french-guiana-ordinary-passport-advance-visa-complement": { codes: ["BR"], through: "2026-07-30" },
   "israel-visitor-visa-required-ordinary-passports": { codes: ["CO"], through: "2026-08-31" },
   "colombia-other-ordinary-passports-electronic-visitor-visa": { codes: ["IL"], through: "2026-09-03" },
+  "turkiye-named-ordinary-passport-visa-exemption": { codes: ["ME"], through: "2026-12-06" },
 };
 
 // BR 99/2026 expressly revokes the complete 2025 Order on 17 September.
