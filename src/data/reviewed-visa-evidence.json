@@ -899,7 +899,9 @@
     "pass420-colombia-israel-tourist-waiver-2026",
     "pass421-ireland-tunisia-tourist-2026",
     "pass422-south-korea-keta-extension-2027",
-    "pass423-china-unilateral-waiver-2028"
+    "pass423-china-unilateral-waiver-2028",
+    "pass424-turkiye-montenegro-visa-december-2026",
+    "pass424-malaysia-india-evisa-january-2027"
   ],
   "sources": [
     {
@@ -38631,6 +38633,46 @@
       "kind": "government-guidance",
       "language": "English",
       "reviewedAt": "2026-12-02"
+    },
+    {
+      "id": "pass424-tr-mfa-montenegro-ordinary-visas",
+      "title": "Türkiye MFA visa schedule: Montenegro",
+      "url": "https://www.mfa.gov.tr/visa-information-for-foreigners.en.mfa",
+      "publisher": "Ministry of Foreign Affairs of Türkiye",
+      "jurisdiction": "Türkiye",
+      "kind": "government-guidance",
+      "language": "English",
+      "reviewedAt": "2026-12-09"
+    },
+    {
+      "id": "pass424-me-mfa-turkiye-ordinary-visa-notice",
+      "title": "Montenegro MFA notice: visas to Türkiye from December 7",
+      "url": "https://www.gov.me/clanak/saopstenje-ministarstva-vanjskih-poslova-od-07-decembra-vize-obavezne-za-drzavljane-crne-gore-za-ulazak-u-tursku",
+      "publisher": "Ministry of Foreign Affairs of Montenegro",
+      "jurisdiction": "Montenegro",
+      "kind": "government-guidance",
+      "language": "Montenegrin",
+      "reviewedAt": "2026-12-09"
+    },
+    {
+      "id": "pass424-my-delhi-indian-visa-notice",
+      "title": "Malaysia Immigration notice to Indian nationals: advance visa from 1 January 2027",
+      "url": "https://www.kln.gov.my/web/ind_new-delhi/post/-9",
+      "publisher": "High Commission of Malaysia in New Delhi, relaying the Immigration Department",
+      "jurisdiction": "Malaysia",
+      "kind": "government-guidance",
+      "language": "English and Malay",
+      "reviewedAt": "2026-12-09"
+    },
+    {
+      "id": "pass424-my-immigration-social-visit-evisa-terms",
+      "title": "Malaysia Immigration: MyVISA social-visit eligibility and electronic visa issuance",
+      "url": "https://malaysiavisa.imi.gov.my/evisa/assets/pdf/tnc_en.pdf",
+      "publisher": "Immigration Department of Malaysia",
+      "jurisdiction": "Malaysia",
+      "kind": "official-portal",
+      "language": "English",
+      "reviewedAt": "2026-12-09"
     }
   ],
   "conditional": [
@@ -119254,6 +119296,61 @@
           "maxDays": 30
         }
       ]
+    },
+    {
+      "id": "pass424-tr-montenegro-ordinary-prior-visa",
+      "title": "Ordinary Montenegrin passports require a visa from 7 December 2026",
+      "summary": "Montenegrin ordinary-passport holders need a visa before travelling to Türkiye for a short visit.",
+      "status": "visa_required",
+      "destinationCodes": [
+        "TR"
+      ],
+      "passportCodes": [
+        "ME"
+      ],
+      "announcedOn": "2026-11-27",
+      "effectiveFrom": "2026-12-07",
+      "conditions": [
+        "The 90 days in any 180 days exemption applies to official passports, not to ordinary passports.",
+        "Check the Turkish Embassy's current application instructions. An online consular pre-application is not proof of eVisa eligibility.",
+        "Admission and permitted stay depend on the visa and immigration decision; the former waiver's stay is not carried forward."
+      ],
+      "sourceIds": [
+        "pass424-tr-mfa-montenegro-ordinary-visas",
+        "pass424-me-mfa-turkiye-ordinary-visa-notice"
+      ]
+    },
+    {
+      "id": "pass424-my-indian-ordinary-short-visit-evisa",
+      "title": "Indian ordinary passports: advance eVisa from 1 January 2027",
+      "summary": "The visa waiver ends after 31 December 2026. From 1 January 2027, Indian ordinary-passport visitors need a visa before arrival and can apply for a social-visit eVisa on MyVISA.",
+      "status": "evisa",
+      "destinationCodes": [
+        "MY"
+      ],
+      "passportCodes": [
+        "IN"
+      ],
+      "announcedOn": "2026-11-25",
+      "effectiveFrom": "2027-01-01",
+      "conditions": [
+        "The January start is based on the arrival date in Malaysia, not the application date. MyVISA opened submissions on 1 December 2026.",
+        "This is the ordinary single-entry social-visit route, including tourism and visits to family or friends. Work, study and other pass categories have separate rules.",
+        "The Malaysia Digital Arrival Card is a separate entry declaration. Neither submitting an application nor obtaining a visa guarantees admission."
+      ],
+      "sourceIds": [
+        "pass424-my-delhi-indian-visa-notice",
+        "pass424-my-immigration-social-visit-evisa-terms"
+      ],
+      "application": {
+        "url": "https://malaysiavisa.imi.gov.my/evisa/login",
+        "label": "Apply for a Malaysian social-visit eVisa on MyVISA",
+        "steps": [
+          "Use the official MyVISA portal from an eligible application location and select the social-visit route.",
+          "Submit your ordinary passport details and required supporting documents and wait for approval before travelling.",
+          "Carry the issued digital or printed eVisa and the documents required for entry screening."
+        ]
+      }
     }
   ]
 }

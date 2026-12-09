@@ -59,7 +59,7 @@ export function indexableRelationshipPairs(
   manifest: SnapshotManifest,
   details: Record<string, PassportAccess>,
   region: Region,
-  asOf = new Date().toISOString().slice(0, 10),
+  asOf?: string,
 ): Array<{ passport: PassportSummary; destination: Destination; status: AccessStatus }> {
   const passports = new Map(manifest.passports.filter((passport) => passport.region === region)
     .map((passport) => [passport.code, passport]));
@@ -77,17 +77,18 @@ export function indexableRelationshipPairs(
   for (const { passport, destination, status } of evidenceRelationshipPairs(manifest, asOf)) {
     add(passport.code, destination.code, status);
   }
+  const utcDate = asOf ?? new Date().toISOString().slice(0, 10);
   // Expand policy scopes once instead of re-scanning all policies for every
   // matrix cell on each sitemap request. No additional KV reads are needed.
   for (const item of CONDITIONAL_VISA_EVIDENCE) {
-    if (!usefulConditional(item, OFFICIAL_SOURCES, asOf)) continue;
+    if (!usefulConditional(item, OFFICIAL_SOURCES, utcDate)) continue;
     for (const passportCode of item.passportCodes) {
       if (item.excludedPassportCodes?.includes(passportCode)) continue;
       for (const destinationCode of item.destinationCodes) add(passportCode, destinationCode);
     }
   }
-  for (const item of getReviewedUnknownOverrides(asOf)) {
-    if (usefulCorrection(item, OFFICIAL_SOURCES, asOf)) add(item.passportCode, item.destinationCode, "unknown");
+  for (const item of getReviewedUnknownOverrides(utcDate)) {
+    if (usefulCorrection(item, OFFICIAL_SOURCES, utcDate)) add(item.passportCode, item.destinationCode, "unknown");
   }
   return [...pairs.values()];
 }

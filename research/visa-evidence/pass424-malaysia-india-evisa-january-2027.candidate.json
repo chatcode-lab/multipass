@@ -1,0 +1,63 @@
+{
+  "batchId": "pass424-malaysia-india-evisa-january-2027",
+  "researchedAt": "2026-12-09",
+  "sources": [
+    {
+      "id": "pass424-my-delhi-indian-visa-notice",
+      "title": "Malaysia Immigration notice to Indian nationals: advance visa from 1 January 2027",
+      "url": "https://www.kln.gov.my/web/ind_new-delhi/post/-9",
+      "publisher": "High Commission of Malaysia in New Delhi, relaying the Immigration Department",
+      "jurisdiction": "Malaysia",
+      "kind": "government-guidance",
+      "language": "English and Malay",
+      "reviewedAt": "2026-12-09",
+      "officialityEvidence": "This bilingual official release ends the visa exemption from January 1, 2027, requires a valid visa before arrival and permits MyVISA submissions from December 1, 2026.",
+      "supportingExcerpt": "will be required to obtain a valid visa prior to their arrival"
+    },
+    {
+      "id": "pass424-my-immigration-social-visit-evisa-terms",
+      "title": "Malaysia Immigration: MyVISA social-visit eligibility and electronic visa issuance",
+      "url": "https://malaysiavisa.imi.gov.my/evisa/assets/pdf/tnc_en.pdf",
+      "publisher": "Immigration Department of Malaysia",
+      "jurisdiction": "Malaysia",
+      "kind": "official-portal",
+      "language": "English",
+      "reviewedAt": "2026-12-09",
+      "officialityEvidence": "The live terms list India at row 18 in the single-entry social-visit eVisa table and describe issuing and presenting the electronic visa itself. The separate High Commission notice establishes when the temporary waiver ends.",
+      "supportingExcerpt": "Valid eVISA printout or Digital eVISA (eVISA Note)"
+    }
+  ],
+  "policies": [{
+    "id": "pass424-my-indian-ordinary-short-visit-evisa",
+    "title": "Indian ordinary passports: advance eVisa from 1 January 2027",
+    "summary": "The visa waiver ends after 31 December 2026. From 1 January 2027, Indian ordinary-passport visitors need a visa before arrival and can apply for a social-visit eVisa on MyVISA.",
+    "status": "evisa",
+    "destinationCodes": ["MY"],
+    "passportCodes": ["IN"],
+    "announcedOn": "2026-11-25",
+    "effectiveFrom": "2027-01-01",
+    "conditions": [
+      "The January start is based on the arrival date in Malaysia, not the application date. MyVISA opened submissions on 1 December 2026.",
+      "This is the ordinary single-entry social-visit route, including tourism and visits to family or friends. Work, study and other pass categories have separate rules.",
+      "The Malaysia Digital Arrival Card is a separate entry declaration. Neither submitting an application nor obtaining a visa guarantees admission."
+    ],
+    "sourceIds": ["pass424-my-delhi-indian-visa-notice", "pass424-my-immigration-social-visit-evisa-terms"],
+    "application": {
+      "url": "https://malaysiavisa.imi.gov.my/evisa/login",
+      "label": "Apply for a Malaysian social-visit eVisa on MyVISA",
+      "steps": [
+        "Use the official MyVISA portal from an eligible application location and select the social-visit route.",
+        "Submit your ordinary passport details and required supporting documents and wait for approval before travelling.",
+        "Carry the issued digital or printed eVisa and the documents required for entry screening."
+      ]
+    },
+    "confidence": "high"
+  }],
+  "conditional": [],
+  "conflicts": [{
+    "passportCode": "IN", "destinationCode": "MY", "snapshotStatus": "visa_free", "officialStatus": "evisa",
+    "explanation": "The official successor applies to arrivals from January 1, 2027; the bundled waiver remains correct before that date.",
+    "sourceIds": ["pass424-my-delhi-indian-visa-notice", "pass424-my-immigration-social-visit-evisa-terms"]
+  }],
+  "unresolved": []
+}

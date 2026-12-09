@@ -12,6 +12,7 @@ import type {
   PassportAccess,
   PublishedDataSnapshot,
 } from "./types";
+import { readVisaPolicyClock } from "./visa-policy-clock";
 
 export interface DataContext {
   manifest: PublishedDataSnapshot["manifest"];
@@ -43,11 +44,11 @@ function passportDataKv(): KVNamespace | undefined {
   return env.PASSPORT_DATA;
 }
 
-function reconcileSnapshot(snapshot: PublishedDataSnapshot): PublishedDataSnapshot {
+function reconcileSnapshot(snapshot: PublishedDataSnapshot, clock: ReturnType<typeof readVisaPolicyClock>): PublishedDataSnapshot {
   const passports = Object.fromEntries(
     Object.entries(snapshot.passports).map(([code, detail]) => [
       code,
-      normalizePassportAccessIdentity(applyAccessOverrides(detail)),
+      normalizePassportAccessIdentity(applyAccessOverrides(detail, clock)),
     ]),
   );
   return {
@@ -62,9 +63,10 @@ function getFallbackSnapshot(): PublishedDataSnapshot {
   // effective-date overrides at module initialization therefore risks
   // retaining the raw snapshot for policies that are already in force. Build
   // the corrected fallback lazily, then reuse it for the rest of the day.
-  const asOf = new Date().toISOString().slice(0, 10);
+  const clock = readVisaPolicyClock();
+  const asOf = clock.cacheKey;
   if (!fallbackCache || fallbackCache.asOf !== asOf) {
-    fallbackCache = { asOf, value: reconcileSnapshot(fallbackSource) };
+    fallbackCache = { asOf, value: reconcileSnapshot(fallbackSource, clock) };
   }
   return fallbackCache.value;
 }
@@ -112,21 +114,22 @@ async function getLiveSnapshot(): Promise<PublishedDataSnapshot | null> {
   if (!kv) return null;
 
   const now = Date.now();
-  const asOf = new Date(now).toISOString().slice(0, 10);
+  const clock = readVisaPolicyClock(now);
+  const asOf = clock.cacheKey;
   if (liveSnapshotCache && liveSnapshotCache.expiresAt > now) {
     if (liveSnapshotCache.asOf !== asOf) {
-      // Reapply date-bound policies at UTC midnight, without another edge/KV
+      // Reapply date-bound policies at midnight or a local cutover, without another edge/KV
       // read or extending the upstream snapshot's five-minute memory lifetime.
       liveSnapshotCache.asOf = asOf;
       liveSnapshotCache.value = liveSnapshotCache.raw
-        .then((snapshot) => snapshot ? reconcileSnapshot(snapshot) : null);
+        .then((snapshot) => snapshot ? reconcileSnapshot(snapshot, clock) : null);
     }
     return liveSnapshotCache.value;
   }
 
   const raw = readPublishedSnapshot(kv);
   const value = raw
-    .then((snapshot) => snapshot ? reconcileSnapshot(snapshot) : null);
+    .then((snapshot) => snapshot ? reconcileSnapshot(snapshot, clock) : null);
   liveSnapshotCache = { expiresAt: now + LIVE_SNAPSHOT_CACHE_MS, asOf, raw, value };
 
   try {

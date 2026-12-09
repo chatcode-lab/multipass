@@ -5,6 +5,7 @@ import { markdownResponse, markdownWithCredit } from "@/lib/markdown";
 import { comparisonMarkdown, rankingMarkdown } from "@/lib/markdown-content";
 import { comparePassportSets } from "@/lib/passport";
 import type { AccessStatus } from "@/lib/types";
+import { hasUpcomingVisaCutover } from "@/lib/visa-policy-clock";
 import {
   couldBeVisaRelationshipSlug,
   getVisaRelationshipEvidence,
@@ -54,7 +55,10 @@ export const GET: APIRoute = async ({ locals, params }) => {
     }
     const canonicalSlug = visaRelationshipSlug(relationship.passport, relationship.destination, status);
     if (params.collection !== canonicalSlug) {
-      return new Response(null, { status: 308, headers: { Location: `/${canonicalSlug}.md`, "Cache-Control": "public, max-age=3600" } });
+      return new Response(null, {
+        status: hasUpcomingVisaCutover(relationship.passport.code, relationship.destination.code) ? 307 : 308,
+        headers: { Location: `/${canonicalSlug}.md`, "Cache-Control": "public, max-age=3600" },
+      });
     }
     const evidence = getVisaRelationshipEvidence(relationship.passport.code, relationship.destination.code, status);
     return markdownResponse(

@@ -28,8 +28,8 @@ const checkedDate = new Intl.DateTimeFormat("en", { day: "numeric", month: "long
 const reviewedDate = evidence.reviewedAt
   ? new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${evidence.reviewedAt}T00:00:00Z`))
   : null;
-const matchingApplication = evidence.policies.find((policy) => policy.status === status && isCurrentEvidence(policy) && policy.application)?.application;
-const currentConditional = evidence.conditional.filter((item) => isCurrentEvidence(item));
+const matchingApplication = evidence.policies.find((policy) => policy.status === status && isCurrentEvidence(policy, evidence.asOf) && policy.application)?.application;
+const currentConditional = evidence.conditional.filter((item) => isCurrentEvidence(item, evidence.asOf));
 const title = relationshipPageTitle(passport, destination, status, evidence.supportsCurrentStatus ? statusMeta.label : "Visa requirements");
 const description = evidence.evidenceLevel === "conditional"
   ? `Official sources describe conditional access from ${passport.name} to ${destination.name}, but traveller-specific rules prevent one safe passport-wide rank category.`
@@ -91,6 +91,9 @@ const structuredData = [
         This page separates the current comparison status from the official evidence collected for it.
         Rules shown here concern ordinary short visits unless a source states otherwise.
       </p>
+      {evidence.upcomingPolicy && (
+        <p class="notice visa-relation-upcoming"><strong>Upcoming change:</strong> {evidence.upcomingPolicy.summary} <a href="#official-evidence">See official sources</a></p>
+      )}
       {!evidence.supportsCurrentStatus && (
         <p class="notice">
           Ranking dataset label: <strong>{statusMeta.label}</strong>. This is not a verified passport-wide entry rule.

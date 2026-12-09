@@ -39,8 +39,8 @@ export function visaRelationshipMarkdown(
 ): string {
   const statusMeta = STATUS_META[status];
   const sources = new Map(evidence.sources.map((source) => [source.id, source]));
-  const application = evidence.policies.find((policy) => policy.status === status && isCurrentEvidence(policy) && policy.application)?.application;
-  const currentConditional = evidence.conditional.filter((item) => isCurrentEvidence(item));
+  const application = evidence.policies.find((policy) => policy.status === status && isCurrentEvidence(policy, evidence.asOf) && policy.application)?.application;
+  const currentConditional = evidence.conditional.filter((item) => isCurrentEvidence(item, evidence.asOf));
   const conditional = !evidence.supportsCurrentStatus && currentConditional.length
     ? `Official sources characterize this relationship, but the applicable route depends on the traveller, documents, or official interpretation and cannot safely be reduced to one rank-grade category.\n\n${currentConditional.map((item) => `- **${escapeMarkdown(item.title)}**\n  ${escapeMarkdown(item.summary)}\n  - Reason: ${escapeMarkdown(item.reason.replaceAll("_", " "))}\n  - Possible routes: ${item.possibleStatuses.map((possibleStatus) => STATUS_META[possibleStatus].label).join(", ")}${item.conditions?.map((condition) => `\n  - ${escapeMarkdown(condition)}`).join("") ?? ""}\n  - Official sources:\n${item.sourceIds.flatMap((id) => {
       const source = sources.get(id);
@@ -75,7 +75,7 @@ ${evidence.supportsCurrentStatus
 
 Access data checked ${readableDate(manifest.checkedAt.slice(0, 10))}. Evidence status: **${evidenceStatus}**.
 
-This page concerns ordinary short visits unless an official source states otherwise. Authorities apply the current rule, and individual circumstances can change the applicable treatment.
+${evidence.upcomingPolicy ? `**Upcoming change:** ${escapeMarkdown(evidence.upcomingPolicy.summary)}\n\n` : ""}This page concerns ordinary short visits unless an official source states otherwise. Authorities apply the current rule, and individual circumstances can change the applicable treatment.
 
 ${evidence.allowedStays.length ? `## Allowed stay
 
