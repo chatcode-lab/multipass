@@ -8,7 +8,7 @@ test("Montenegro's current Türkiye visa replaces the former waiver in every pub
     expect(redirect.headers().location).toBe(path + suffix);
   }
   await page.goto(path);
-  await expect(page.locator(".visa-relation-hero .status-pill")).toHaveText("Visa");
+  await expect(page.locator(".visa-relation-hero .status-pill")).toHaveText("Visa required");
   await expect(page.getByRole("heading", { name: /ordinary Montenegrin passports require a visa/i })).toBeVisible();
   await expect(page.locator(".visa-relation-hero .allowed-stay-summary")).toHaveCount(0);
   const markdown = await (await request.get(path + ".md")).text();
@@ -34,7 +34,7 @@ test("India–Malaysia warns about the dated eVisa while keeping the current rou
     expect(redirect.headers().location).toBe(path + suffix);
   }
   await page.goto(path);
-  await expect(page.locator(".visa-relation-hero .status-pill")).toHaveText(upcoming ? "Free" : "eVisa");
+  await expect(page.locator(".visa-relation-hero .status-pill")).toHaveText(upcoming ? "Visa-free" : "eVisa");
   const notice = page.locator(".visa-relation-upcoming");
   if (upcoming) await expect(notice).toContainText("From 1 January 2027");
   else {
