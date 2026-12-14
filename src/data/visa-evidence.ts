@@ -3939,13 +3939,27 @@ const BASE_VISA_POLICY_EVIDENCE: readonly VisaPolicyEvidence[] = [
 
 // Keep approved research artifacts immutable while ending only the superseded
 // nationality slices. The other members retain their original evidence dates.
-const DATED_POLICY_SUCCESSIONS: Record<string, { codes: string[]; through: string }> = {
+const DATED_POLICY_SUCCESSIONS: Record<string, {
+  codes: string[];
+  through: string;
+  resumes?: { date: string; announcedOn: string; sourceId: string; title: string; summary: string };
+}> = {
   "russia-ordinary-passports-visa-free-30-days": { codes: ["ME"], through: "2026-10-31" },
   "hong-kong-current-prior-visa-list": { codes: ["NI", "SB"], through: "2026-08-25" },
   "french-guiana-ordinary-passport-advance-visa-complement": { codes: ["BR"], through: "2026-07-30" },
   "israel-visitor-visa-required-ordinary-passports": { codes: ["CO"], through: "2026-08-31" },
   "colombia-other-ordinary-passports-electronic-visitor-visa": { codes: ["IL"], through: "2026-09-03" },
   "turkiye-named-ordinary-passport-visa-exemption": { codes: ["ME"], through: "2026-12-06" },
+  "new-zealand-standard-visa-waiver-traveller-nzeta": {
+    codes: ["KW"], through: "2026-11-11",
+    resumes: {
+      date: "2027-02-12",
+      announcedOn: "2026-11-12",
+      sourceId: "pass425-nz-inz-waiver-operational-manual",
+      title: "Kuwaiti ordinary passports: NZeTA scheduled to resume",
+      summary: "The current special direction is scheduled to end at 23:59 NZDT on 11 February 2027. The underlying NZeTA route resumes unless Immigration New Zealand announces a new direction.",
+    },
+  },
 };
 
 // BR 99/2026 expressly revokes the complete 2025 Order on 17 September.
@@ -4071,6 +4085,7 @@ export const VISA_POLICY_EVIDENCE: readonly VisaPolicyEvidence[] = BASE_VISA_POL
   const succession = DATED_POLICY_SUCCESSIONS[policy.id];
   if (!succession) return [enriched];
   if (!passportCodes) throw new Error(`Dated succession needs an explicit cohort: ${policy.id}`);
+  const affected = passportCodes.filter((code) => succession.codes.includes(code));
   return [
     {
       ...enriched,
@@ -4084,8 +4099,18 @@ export const VISA_POLICY_EVIDENCE: readonly VisaPolicyEvidence[] = BASE_VISA_POL
       ...enriched,
       id: `${policy.id}-before-${succession.through}`,
       title: `${policy.title} (historical: ${succession.codes.join(" / ")})`,
-      passportCodes: passportCodes.filter((code) => succession.codes.includes(code)),
+      passportCodes: affected,
       effectiveTo: succession.through,
     },
+    ...(succession.resumes ? [{
+      ...enriched,
+      id: `${policy.id}-resumes-${succession.resumes.date}`,
+      title: succession.resumes.title,
+      summary: succession.resumes.summary,
+      passportCodes: affected,
+      announcedOn: succession.resumes.announcedOn,
+      effectiveFrom: succession.resumes.date,
+      sourceIds: [...policy.sourceIds, succession.resumes.sourceId],
+    }] : []),
   ];
 });

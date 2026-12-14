@@ -1,0 +1,76 @@
+{
+  "batchId": "pass425-new-zealand-kuwait-waiver-suspension",
+  "researchedAt": "2026-12-14",
+  "sources": [
+    {
+      "id": "pass425-nz-inz-kuwait-waiver-suspension-notice",
+      "title": "Immigration New Zealand: visa waiver travel suspended for Kuwait nationals",
+      "url": "https://www.immigration.govt.nz/about-us/news-centre/visa-waiver-travel-changes-for-kuwait-nationals/",
+      "publisher": "Immigration New Zealand",
+      "jurisdiction": "New Zealand",
+      "kind": "government-guidance",
+      "language": "English",
+      "reviewedAt": "2026-12-14",
+      "officialityEvidence": "The destination immigration authority announces the suspension from November 12 at 23:59 NZDT to February 11 at 23:59 NZDT, the need for a visa before travel by air, and the treatment of existing NZeTAs and visas.",
+      "supportingExcerpt": "This suspension does not cancel any current visas."
+    },
+    {
+      "id": "pass425-nz-inz-waiver-operational-manual",
+      "title": "Immigration New Zealand Operational Manual: E2.1 Visa waiver countries",
+      "url": "https://opmanual.immigration.govt.nz/content/en/46511.html",
+      "publisher": "Immigration New Zealand",
+      "jurisdiction": "New Zealand",
+      "kind": "government-guidance",
+      "language": "English",
+      "reviewedAt": "2026-12-14",
+      "officialityEvidence": "The current operational schedule names Kuwait with a dated suspension, based on the November 4 special direction; it does not remove Kuwait permanently.",
+      "supportingExcerpt": "Kuwait’s visa waiver status is suspended from 11:59pm on 12 November 2026 to 11:59pm on 11 February 2027"
+    },
+    {
+      "id": "pass425-nz-inz-visitor-visa-kuwait",
+      "title": "Immigration New Zealand Visitor Visa instructions for Kuwaiti citizens",
+      "url": "https://www.immigration.govt.nz/visas/visitor-visa/",
+      "publisher": "Immigration New Zealand",
+      "jurisdiction": "New Zealand",
+      "kind": "government-guidance",
+      "language": "English",
+      "reviewedAt": "2026-12-14",
+      "officialityEvidence": "The general Visitor Visa route describes its supporting documentation and now includes Kuwait-specific citizenship confirmation through Sahel.",
+      "supportingExcerpt": "You should supply confirmation of your Citizenship certificate."
+    }
+  ],
+  "policies": [{
+    "id": "pass425-nz-kuwait-ordinary-visitor-visa-suspension",
+    "title": "Kuwaiti ordinary passports: temporary advance Visitor Visa requirement",
+    "summary": "New Zealand temporarily suspended visa-waiver air travel on Kuwaiti ordinary passports. Visitors who would otherwise rely on the waiver need an appropriate visa before travelling.",
+    "status": "visa_required",
+    "destinationCodes": ["NZ"],
+    "passportCodes": ["KW"],
+    "announcedOn": "2026-11-12",
+    "effectiveFrom": "2026-11-12",
+    "effectiveTo": "2027-02-11",
+    "conditions": [
+      "The special direction runs from 23:59 on 12 November 2026 to 23:59 on 11 February 2027, New Zealand daylight time. Check for any further announcement before travel near or after the scheduled end.",
+      "An existing NZeTA does not permit waiver travel on a Kuwaiti passport during the suspension. The suspension does not cancel a valid New Zealand visa.",
+      "This is the standard advance Visitor Visa for air visitors, not an NZeTA. Immigration New Zealand normally grants approved online applications as eVisas; the advance visa requirement does not imply a physical sticker.",
+      "Immigration New Zealand asks Kuwaiti Visitor Visa applicants for confirmation of their citizenship certificate. Check the current document requirements and the stay actually granted on the visa."
+    ],
+    "sourceIds": ["pass425-nz-inz-kuwait-waiver-suspension-notice", "pass425-nz-inz-waiver-operational-manual", "pass425-nz-inz-visitor-visa-kuwait"],
+    "application": {
+      "url": "https://www.immigration.govt.nz/visas/visitor-visa/",
+      "label": "Check the requirements and apply for a New Zealand Visitor Visa",
+      "steps": [
+        "Check the official Visitor Visa page and the Kuwait-specific citizenship certificate instructions.",
+        "Submit the required documents through the official channel. Obtain the appropriate visa before flying if you do not already hold one."
+      ]
+    },
+    "confidence": "high"
+  }],
+  "conditional": [],
+  "conflicts": [{
+    "passportCode": "KW", "destinationCode": "NZ", "snapshotStatus": "eta", "officialStatus": "visa_required",
+    "explanation": "A temporary special direction prevents Kuwaiti ordinary passport holders from relying on their usual NZeTA when flying during the stated period.",
+    "sourceIds": ["pass425-nz-inz-kuwait-waiver-suspension-notice", "pass425-nz-inz-waiver-operational-manual"]
+  }],
+  "unresolved": []
+}

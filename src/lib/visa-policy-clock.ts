@@ -1,18 +1,40 @@
-// Explicit local-date cutovers backed by reviewed notices. All other policy
-// dates keep the existing UTC convention.
-const CUTOVERS = [
+// Explicit local-time cutovers backed by reviewed notices. All other policy
+// dates keep the existing UTC convention. On a partial day, use the policy
+// date on each side of the precise instant rather than waiting for UTC midnight.
+const CUTOVER_NOTICES: Array<{
+  passport: string;
+  destination: string;
+  localStart: string;
+  previousPolicyDate?: string;
+  nextPolicyDate?: string;
+}> = [
+  {
+    passport: "KW", destination: "NZ", localStart: "2026-11-12T23:59:00+13:00",
+    previousPolicyDate: "2026-11-11",
+  },
   { passport: "ME", destination: "TR", localStart: "2026-12-07T00:00:00+03:00" },
   { passport: "IN", destination: "MY", localStart: "2027-01-01T00:00:00+08:00" },
-].map((entry) => ({ ...entry, at: Date.parse(entry.localStart), date: entry.localStart.slice(0, 10) }));
+  {
+    passport: "KW", destination: "NZ", localStart: "2027-02-11T23:59:00+13:00",
+    nextPolicyDate: "2027-02-12",
+  },
+];
+const CUTOVERS = CUTOVER_NOTICES.map((entry) => ({
+  ...entry,
+  at: Date.parse(entry.localStart),
+  utcDate: new Date(entry.localStart).toISOString().slice(0, 10),
+  date: entry.nextPolicyDate ?? entry.localStart.slice(0, 10),
+}));
 
 export function readVisaPolicyClock(now = Date.now()) {
   const utcDate = new Date(now).toISOString().slice(0, 10);
-  const early = CUTOVERS.find(({ at, date }) => now >= at && utcDate < date);
+  const cutover = CUTOVERS.find((entry) => entry.utcDate === utcDate);
+  const localDate = (cutover && (now >= cutover.at ? cutover.date : cutover.previousPolicyDate)) ?? utcDate;
   return {
     utcDate,
-    cacheKey: early ? `${utcDate}:${early.destination}` : utcDate,
+    cacheKey: cutover && localDate !== utcDate ? `${utcDate}:${cutover.destination}:${localDate}` : utcDate,
     dateFor: (passport: string, destination: string) =>
-      early && passport === early.passport && destination === early.destination ? early.date : utcDate,
+      cutover && passport === cutover.passport && destination === cutover.destination ? localDate : utcDate,
   };
 }
 
