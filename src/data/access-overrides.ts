@@ -56,6 +56,16 @@ function waiverContinuationOverrides(prefix: string, destinationCode: string, so
  */
 export const VERIFIED_ACCESS_OVERRIDES: readonly VerifiedAccessOverride[] = [
   {
+    passportCode: "KW",
+    destinationCode: "NZ",
+    status: "visa_required",
+    reason: "Immigration New Zealand temporarily requires an advance visa for air travel on Kuwaiti ordinary passports.",
+    sourceUrl: "https://www.immigration.govt.nz/about-us/news-centre/visa-waiver-travel-changes-for-kuwait-nationals/",
+    reviewedAt: "2026-12-14",
+    effectiveFrom: "2026-11-12",
+    effectiveTo: "2027-02-11",
+  },
+  {
     passportCode: "ME",
     destinationCode: "TR",
     status: "visa_required",

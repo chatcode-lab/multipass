@@ -38,7 +38,7 @@ export const STATUS_META: Record<
   visa_required: {
     label: "Visa required",
     shortLabel: "Visa",
-    description: "Traditional visa required before travel",
+    description: "Visa required before travel",
   },
   entry_restricted: {
     label: "Entry restricted",

@@ -5858,6 +5858,7 @@ describe("official visa evidence", () => {
       "www.mofa.go.jp",
       "www.uk.emb-japan.go.jp",
       "www.immigration.govt.nz",
+      "opmanual.immigration.govt.nz",
       "nzeta.immigration.govt.nz",
       "legislation.govt.nz",
       "sso.agc.gov.sg",
