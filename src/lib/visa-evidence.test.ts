@@ -416,7 +416,8 @@ describe("official visa evidence", () => {
     expect(brazilPairs).toHaveLength(199);
     expect(mexicoPairs).toHaveLength(199);
     expect(getVisaRelationshipEvidence("CN", "BR", "visa_free", "2026-08-20").supportsCurrentStatus).toBe(true);
-    expect(getVisaRelationshipEvidence("CN", "BR", "visa_free", "2027-01-01").supportsCurrentStatus).toBe(false);
+    expect(getVisaRelationshipEvidence("CN", "BR", "visa_free", "2027-01-01").supportsCurrentStatus).toBe(true);
+    expect(getVisaRelationshipEvidence("CN", "BR", "visa_free", "2029-01-01").supportsCurrentStatus).toBe(false);
     expect(getVisaRelationshipEvidence("US", "BR", "evisa").supportsCurrentStatus).toBe(true);
     expect(getVisaRelationshipEvidence("BR", "MX", "evisa").supportsCurrentStatus).toBe(true);
     expect(getVisaRelationshipEvidence("VA", "MX", "visa_required").supportsCurrentStatus).toBe(true);
@@ -6123,6 +6124,7 @@ describe("official visa evidence", () => {
       "evisa.gov.ph",
       "ws.evisa.gov.ph",
       "immigration.gov.ph",
+      "www.tourism.gov.ph",
       "melbournepcg.org",
       "www.evisa.gov.kh",
       "arrival.gov.kh",
