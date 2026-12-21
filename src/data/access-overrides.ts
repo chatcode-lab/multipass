@@ -35,7 +35,7 @@ export const US_PP10998_ENTRY_RESTRICTED_PASSPORT_CODES = [
 
 export const US_PP10998_DESTINATION_CODES = ["US", "GU", "MP", "PR", "VI"] as const;
 
-function waiverContinuationOverrides(prefix: string, destinationCode: string, sourceUrl: string) {
+function waiverContinuationOverrides(prefix: string, destinationCode: string, sourceUrl: string, reviewedAt: string) {
   return VISA_POLICY_EVIDENCE
     .filter(({ id }) => id.startsWith(prefix))
     .flatMap((policy) => (policy.passportCodes ?? []).map((passportCode) => ({
@@ -44,7 +44,7 @@ function waiverContinuationOverrides(prefix: string, destinationCode: string, so
       status: policy.status,
       reason: policy.summary,
       sourceUrl,
-      reviewedAt: "2026-12-02",
+      reviewedAt,
       effectiveFrom: policy.effectiveFrom,
       effectiveTo: policy.effectiveTo,
     })));
@@ -86,9 +86,15 @@ export const VERIFIED_ACCESS_OVERRIDES: readonly VerifiedAccessOverride[] = [
   // The successors govern only their reviewed time windows, without altering
   // older evidence or silently applying the waivers after their new endpoints.
   ...waiverContinuationOverrides("pass422-kr-keta-exemption-", "KR",
-    "https://overseas.mofa.go.kr/ch-en/brd/m_23429/view.do?seq=22"),
+    "https://overseas.mofa.go.kr/ch-en/brd/m_23429/view.do?seq=22", "2026-12-02"),
   ...waiverContinuationOverrides("pass423-cn-unilateral-ordinary-waiver-extension-2028", "CN",
-    "https://sa.china-embassy.gov.cn/eng/gdxw/202612/t20261201_12070884.htm"),
+    "https://sa.china-embassy.gov.cn/eng/gdxw/202612/t20261201_12070884.htm", "2026-12-02"),
+  ...waiverContinuationOverrides("pass426-br-china-ordinary-passport-vivis-waiver-through-2028", "BR",
+    "https://concordia.itamaraty.gov.br/acordo/13572", "2026-12-21"),
+  ...waiverContinuationOverrides("pass426-ph-china-14-day-visa-free-through-january-2028", "PH",
+    "https://www.tourism.gov.ph/dot/news/statement-of-the-department-of-tourism-on-the-extension-of-visa-free-entry-for-chinese-nationals/", "2026-12-19"),
+  ...waiverContinuationOverrides("pass426-by-european-ordinary-passport-waiver-2027", "BY",
+    "https://mfa.gov.by/en/visa/freemove/europe/", "2026-12-19"),
   ...THAILAND_2026_VISITOR_POLICIES.flatMap((policy) => (policy.passportCodes ?? []).map((passportCode) => ({
     passportCode,
     destinationCode: "TH" as const,
