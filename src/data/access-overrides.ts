@@ -95,6 +95,8 @@ export const VERIFIED_ACCESS_OVERRIDES: readonly VerifiedAccessOverride[] = [
     "https://www.tourism.gov.ph/dot/news/statement-of-the-department-of-tourism-on-the-extension-of-visa-free-entry-for-chinese-nationals/", "2026-12-19"),
   ...waiverContinuationOverrides("pass426-by-european-ordinary-passport-waiver-2027", "BY",
     "https://mfa.gov.by/en/visa/freemove/europe/", "2026-12-19"),
+  ...waiverContinuationOverrides("pass427-mn-south-korea-tourist-waiver-through-2027", "MN",
+    "https://mn.mofa.go.kr/mn-ko/brd/m_373/view.do?seq=1339575", "2026-12-27"),
   ...THAILAND_2026_VISITOR_POLICIES.flatMap((policy) => (policy.passportCodes ?? []).map((passportCode) => ({
     passportCode,
     destinationCode: "TH" as const,
@@ -1494,7 +1496,17 @@ export const VERIFIED_ACCESS_OVERRIDES: readonly VerifiedAccessOverride[] = [
     sourceUrl: "https://www.gov.uk/government/publications/updates-on-the-move-to-evisas/updates-on-the-move-to-evisas",
     reviewedAt: "2026-08-25",
     effectiveFrom: "2026-07-01",
+    ...(passportCode === "ER" ? { effectiveTo: "2026-12-09" } : {}),
   })),
+  {
+    passportCode: "ER",
+    destinationCode: "GB",
+    status: "entry_restricted",
+    reason: "The UK ordinarily cannot grant Eritrean nationals new Standard Visitor entry clearance from 15:00 GMT on 10 December 2026 while the visa penalty is in force. Existing visas and narrow exceptions remain separate.",
+    sourceUrl: "https://www.gov.uk/guidance/visa-penalties-changes-to-the-uk-visa-system",
+    reviewedAt: "2026-12-27",
+    effectiveFrom: "2026-12-10",
+  },
   {
     passportCode: "RS",
     destinationCode: "QA",

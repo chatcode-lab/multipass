@@ -3950,6 +3950,7 @@ const DATED_POLICY_SUCCESSIONS: Record<string, {
   "israel-visitor-visa-required-ordinary-passports": { codes: ["CO"], through: "2026-08-31" },
   "colombia-other-ordinary-passports-electronic-visitor-visa": { codes: ["IL"], through: "2026-09-03" },
   "turkiye-named-ordinary-passport-visa-exemption": { codes: ["ME"], through: "2026-12-06" },
+  "uk-standard-visitor-visa-nationals-current-evisa-2026": { codes: ["ER"], through: "2026-12-09" },
   "new-zealand-standard-visa-waiver-traveller-nzeta": {
     codes: ["KW"], through: "2026-11-11",
     resumes: {

@@ -5941,6 +5941,7 @@ describe("official visa evidence", () => {
       "mofa.gov.lr",
       "www.k-eta.go.kr",
       "overseas.mofa.go.kr",
+      "mn.mofa.go.kr",
       "www.immigration.go.kr",
       "visa.go.kr",
       "www.govinfo.gov",
