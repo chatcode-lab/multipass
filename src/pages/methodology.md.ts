@@ -11,7 +11,7 @@ Visa-free, visa-on-arrival, and ETA destinations each add one point. eVisas and 
 
 ## Combined passport score
 
-For each destination, the calculator keeps the easiest access available across every passport in a set. Citizenship is strongest, followed by visa-free, ETA, visa on arrival, eVisa, visa required, and entry restricted. A restriction is used only when current official evidence shows ordinary visitor entry is prohibited or suspended. One home destination is subtracted so a single-passport combination matches that passport's individual score.
+For each destination, the calculator keeps the easiest access available across every passport in a set. Citizenship is strongest, followed by visa-free, ETA, visa on arrival, eVisa, visa required, and entry restricted. A restriction is used only when current official evidence shows that ordinary visitor entry or the grant of new ordinary visitor visas is prohibited or suspended. Check the relationship page for exceptions and existing-visa rules. One home destination is subtracted so a single-passport combination matches that passport's individual score.
 
 A combined result is a **rank equivalent**, not an official passport rank.
 

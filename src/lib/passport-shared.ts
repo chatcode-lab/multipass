@@ -43,7 +43,7 @@ export const STATUS_META: Record<
   entry_restricted: {
     label: "Entry restricted",
     shortLabel: "Restricted",
-    description: "Ordinary visitor entry is prohibited or currently suspended",
+    description: "Ordinary visitor entry or new visitor visa grants are restricted",
   },
   unknown: {
     label: "Unknown",
