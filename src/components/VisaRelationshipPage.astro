@@ -30,6 +30,11 @@ const reviewedDate = evidence.reviewedAt
   : null;
 const matchingApplication = evidence.policies.find((policy) => policy.status === status && isCurrentEvidence(policy, evidence.asOf) && policy.application)?.application;
 const currentConditional = evidence.conditional.filter((item) => isCurrentEvidence(item, evidence.asOf));
+const shownConditional = [
+  ...(evidence.evidenceLevel === "conditional" ? currentConditional : []).map((item) => ({ item, upcoming: false })),
+  ...evidence.upcomingConditional.map((item) => ({ item, upcoming: true })),
+];
+const historicalPolicies = evidence.policies.filter((item) => item.effectiveTo && item.effectiveTo < evidence.asOf);
 const title = relationshipPageTitle(passport, destination, status, evidence.supportsCurrentStatus ? statusMeta.label : "Visa requirements");
 const description = evidence.evidenceLevel === "conditional"
   ? `Official sources describe conditional access from ${passport.name} to ${destination.name}, but traveller-specific rules prevent one safe passport-wide rank category.`
@@ -94,6 +99,9 @@ const structuredData = [
       {evidence.upcomingPolicy && (
         <p class="notice visa-relation-upcoming"><strong>Upcoming change:</strong> {evidence.upcomingPolicy.summary} <a href="#official-evidence">See official sources</a></p>
       )}
+      {evidence.upcomingConditional.map((item) => (
+        <p class="notice visa-relation-upcoming"><strong>Upcoming conditional access:</strong> {item.summary} <a href="#official-evidence">See conditions and official sources</a></p>
+      ))}
       {!evidence.supportsCurrentStatus && (
         <p class="notice">
           Ranking dataset label: <strong>{statusMeta.label}</strong>. This is not a verified passport-wide entry rule.
@@ -127,11 +135,11 @@ const structuredData = [
     <div>
       <span class="eyebrow">Evidence review</span>
       <h2>{evidence.evidenceLevel === "conditional" || evidence.reviewedUnknown ? "Why no single status is shown" : "How this access rule is documented"}</h2>
-      {evidence.evidenceLevel === "conditional" ? (
+      {shownConditional.length > 0 && (
         <div class="conditional-evidence">
-          {currentConditional.map((item) => (
+          {shownConditional.map(({ item, upcoming }) => (
             <article>
-              <span>{item.reason.replaceAll("_", " ")}</span>
+              <span>{upcoming ? "Upcoming conditional access" : item.reason.replaceAll("_", " ")}</span>
               <h3>{item.title}</h3>
               <p>{item.summary}</p>
               <p><strong>Possible routes:</strong> {item.possibleStatuses.map((possibleStatus) => STATUS_META[possibleStatus].label).join(" · ")}</p>
@@ -146,6 +154,9 @@ const structuredData = [
           ))}
           {evidence.reviewedUnknown && <p class="notice">{evidence.reviewedUnknown.reason}</p>}
         </div>
+      )}
+      {evidence.evidenceLevel === "conditional" ? (
+        historicalPolicies.length > 0 && <><h3>Historical policy</h3><VisaEvidenceTimeline policies={historicalPolicies} sources={evidence.sources} passports={manifest.passports} /></>
       ) : evidence.reviewedUnknown ? (
         <div class="notice">
           <p><strong>The imported {STATUS_META[evidence.reviewedUnknown.rejectedStatus].label.toLowerCase()} label is withheld pending clarification of the official evidence.</strong></p>

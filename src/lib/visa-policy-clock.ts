@@ -15,6 +15,7 @@ const CUTOVER_NOTICES: Array<{
   { passport: "ME", destination: "TR", localStart: "2026-12-07T00:00:00+03:00" },
   { passport: "ER", destination: "GB", localStart: "2026-12-10T15:00:00Z", previousPolicyDate: "2026-12-09" },
   { passport: "IN", destination: "MY", localStart: "2027-01-01T00:00:00+08:00" },
+  { passport: "CN", destination: "UY", localStart: "2027-01-01T00:00:00-03:00", previousPolicyDate: "2026-12-31" },
   {
     passport: "KW", destination: "NZ", localStart: "2027-02-11T23:59:00+13:00",
     nextPolicyDate: "2027-02-12",

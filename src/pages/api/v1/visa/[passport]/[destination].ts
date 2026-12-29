@@ -32,6 +32,7 @@ export const GET: APIRoute = async ({ locals, params }) => {
       effectiveFrom: evidence.upcomingPolicy.effectiveFrom,
       summary: evidence.upcomingPolicy.summary,
     } : undefined,
+    upcomingConditional: evidence.upcomingConditional.length ? evidence.upcomingConditional : undefined,
     // Additive v1 metadata: unresolved corrections are not verified visa rules.
     reviewedCorrection: evidence.reviewedUnknown,
     allowedStays: evidence.allowedStays,

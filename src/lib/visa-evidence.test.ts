@@ -6416,6 +6416,7 @@ describe("official visa evidence", () => {
       "eu-ua.kmu.gov.ua",
       "www.congreso.gob.gt",
       "www.gub.uy",
+      "medios.presidencia.gub.uy",
       "www.chile.gob.cl",
       "www.consulado.gob.cl",
       "serviciomigraciones.cl",

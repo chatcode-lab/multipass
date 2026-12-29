@@ -6,6 +6,7 @@ import {
 } from "@/data/visa-evidence";
 import { getReviewedUnknownOverrides, type ReviewedUnknownOverride } from "@/data/reviewed-unknown-overrides";
 import { evidenceRelationshipPairs, type VisaRelationshipEvidence } from "./visa-evidence";
+import { readVisaPolicyClock } from "./visa-policy-clock";
 import type { AccessStatus, Destination, PassportAccess, PassportSummary, Region, SnapshotManifest } from "./types";
 
 const OFFICIAL_SOURCES = new Map(OFFICIAL_VISA_SOURCES.map((source) => [source.id, source]));
@@ -47,7 +48,7 @@ function usefulCorrection(item: ReviewedUnknownOverride, sources: SourceMap, asO
 /** Search eligibility is separate from exact-status verification and scoring. */
 export function relationshipIsIndexable(
   evidence: VisaRelationshipEvidence,
-  asOf = new Date().toISOString().slice(0, 10),
+  asOf = evidence.asOf,
 ): boolean {
   if (evidence.supportsCurrentStatus) return true;
   const sources = new Map(evidence.sources.map((source) => [source.id, source]));
@@ -77,14 +78,19 @@ export function indexableRelationshipPairs(
   for (const { passport, destination, status } of evidenceRelationshipPairs(manifest, asOf)) {
     add(passport.code, destination.code, status);
   }
-  const utcDate = asOf ?? new Date().toISOString().slice(0, 10);
+  const clock = readVisaPolicyClock();
+  const utcDate = asOf ?? clock.utcDate;
   // Expand policy scopes once instead of re-scanning all policies for every
   // matrix cell on each sitemap request. No additional KV reads are needed.
   for (const item of CONDITIONAL_VISA_EVIDENCE) {
-    if (!usefulConditional(item, OFFICIAL_SOURCES, utcDate)) continue;
+    const indexableByDate = new Map<string, boolean>();
     for (const passportCode of item.passportCodes) {
       if (item.excludedPassportCodes?.includes(passportCode)) continue;
-      for (const destinationCode of item.destinationCodes) add(passportCode, destinationCode);
+      for (const destinationCode of item.destinationCodes) {
+        const date = asOf ?? clock.dateFor(passportCode, destinationCode);
+        if (!indexableByDate.has(date)) indexableByDate.set(date, usefulConditional(item, OFFICIAL_SOURCES, date));
+        if (indexableByDate.get(date)) add(passportCode, destinationCode);
+      }
     }
   }
   for (const item of getReviewedUnknownOverrides(utcDate)) {

@@ -56,6 +56,15 @@ function waiverContinuationOverrides(prefix: string, destinationCode: string, so
  */
 export const VERIFIED_ACCESS_OVERRIDES: readonly VerifiedAccessOverride[] = [
   {
+    passportCode: "CN",
+    destinationCode: "UY",
+    status: "unknown",
+    reason: "Uruguay's new ordinary-passport waiver depends on the passport chip, purpose of travel, and designated point of entry. Neither visa-free nor visa required is an exact passport-wide status.",
+    sourceUrl: "https://medios.presidencia.gub.uy/legal/2026/resoluciones/12/mrree_548.pdf",
+    reviewedAt: "2026-12-29",
+    effectiveFrom: "2027-01-01",
+  },
+  {
     passportCode: "KW",
     destinationCode: "NZ",
     status: "visa_required",

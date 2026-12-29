@@ -27,6 +27,7 @@ export interface VisaRelationshipEvidence {
   asOf: string;
   policies: VisaPolicyEvidence[];
   upcomingPolicy?: VisaPolicyEvidence;
+  upcomingConditional: ConditionalVisaEvidence[];
   conditional: ConditionalVisaEvidence[];
   sources: OfficialVisaSource[];
   supportsCurrentStatus: boolean;
@@ -121,6 +122,8 @@ export function getVisaRelationshipEvidence(
       .filter((policy) => policy.status !== currentStatus && policy.effectiveFrom && policy.effectiveFrom > asOf
         && policy.announcedOn && policy.announcedOn <= asOf)
       .at(-1),
+    upcomingConditional: conditional.filter((item) => item.effectiveFrom && item.effectiveFrom > asOf
+      && item.announcedOn && item.announcedOn <= asOf),
     conditional,
     sources,
     supportsCurrentStatus,
