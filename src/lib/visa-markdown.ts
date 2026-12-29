@@ -40,6 +40,14 @@ export function visaRelationshipMarkdown(
   const statusMeta = STATUS_META[status];
   const sources = new Map(evidence.sources.map((source) => [source.id, source]));
   const application = evidence.policies.find((policy) => policy.status === status && isCurrentEvidence(policy, evidence.asOf) && policy.application)?.application;
+  const upcoming = evidence.upcomingConditional.map((item) => {
+    const conditions = item.conditions?.map((condition) => `- ${escapeMarkdown(condition)}`) ?? [];
+    const citations = item.sourceIds.flatMap((id) => {
+      const source = sources.get(id);
+      return source ? [`- [${escapeMarkdown(source.title)}](${source.url})`] : [];
+    });
+    return [`### ${escapeMarkdown(item.title)}`, "", escapeMarkdown(item.summary), "", ...conditions, "", ...citations].join("\n");
+  }).join("\n\n");
   const currentConditional = evidence.conditional.filter((item) => isCurrentEvidence(item, evidence.asOf));
   const conditional = !evidence.supportsCurrentStatus && currentConditional.length
     ? `Official sources characterize this relationship, but the applicable route depends on the traveller, documents, or official interpretation and cannot safely be reduced to one rank-grade category.\n\n${currentConditional.map((item) => `- **${escapeMarkdown(item.title)}**\n  ${escapeMarkdown(item.summary)}\n  - Reason: ${escapeMarkdown(item.reason.replaceAll("_", " "))}\n  - Possible routes: ${item.possibleStatuses.map((possibleStatus) => STATUS_META[possibleStatus].label).join(", ")}${item.conditions?.map((condition) => `\n  - ${escapeMarkdown(condition)}`).join("") ?? ""}\n  - Official sources:\n${item.sourceIds.flatMap((id) => {
@@ -57,7 +65,10 @@ No single replacement category has been established. ${correctionRecheckNote(evi
 Official ${evidence.sources.length === 1 ? "source" : "sources"}:
 ${evidence.sources.map((source) => `- [${escapeMarkdown(source.publisher)}: ${escapeMarkdown(source.title)}](${source.url})`).join("\n")}`
     : "";
-  const timeline = [conditional, correction].filter(Boolean).join("\n\n") || (evidence.policies.length
+  const history = conditional ? evidence.policies.filter((item) => item.effectiveTo && item.effectiveTo < evidence.asOf) : [];
+  const historicalTimeline = history.length
+    ? `### Historical policy\n\n${history.map((policy) => policyMarkdown(policy, sources, passport.code)).join("\n\n")}` : "";
+  const timeline = [conditional, correction, historicalTimeline].filter(Boolean).join("\n\n") || (evidence.policies.length
     ? evidence.policies.map((policy) => policyMarkdown(policy, sources, passport.code)).join("\n\n")
     : "No official-source timeline has been completed for this relationship. The page remains excluded from search indexing until review is complete.");
   const evidenceStatus = evidence.supportsCurrentStatus
@@ -77,7 +88,7 @@ Access data checked ${readableDate(manifest.checkedAt.slice(0, 10))}. Evidence s
 
 ${evidence.upcomingPolicy ? `**Upcoming change:** ${escapeMarkdown(evidence.upcomingPolicy.summary)}\n\n` : ""}This page concerns ordinary short visits unless an official source states otherwise. Authorities apply the current rule, and individual circumstances can change the applicable treatment.
 
-${evidence.allowedStays.length ? `## Allowed stay
+${upcoming ? `## Upcoming conditional access\n\n${upcoming}\n\n` : ""}${evidence.allowedStays.length ? `## Allowed stay
 
 ${evidence.allowedStays.map((rule) => `- **${escapeMarkdown(rule.label)}**${rule.maxDays ? ` (machine-readable maximum: ${rule.maxDays} days)` : ""}${rule.notes?.map((note) => `\n  - ${escapeMarkdown(note)}`).join("") ?? ""}`).join("\n")}
 

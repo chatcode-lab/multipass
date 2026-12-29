@@ -96,7 +96,10 @@ describe("December ordinary-passport cutovers", () => {
     expect(visaCutoverCacheControl(defaultCache, end - 5_000, end - 5_000))
       .toBe("public, max-age=5, s-maxage=5, stale-while-revalidate=0");
     expect(visaCutoverCacheControl(defaultCache, end - 1, end)).toBe("private, no-store");
-    expect(visaCutoverCacheControl(defaultCache, end, end)).toBe(defaultCache);
+    expect(visaCutoverCacheControl(defaultCache, end, end))
+      .toBe("public, max-age=600, s-maxage=3600, stale-while-revalidate=36000"); // Next cutover: Uruguay in eleven hours.
+    const uruguay = Date.parse("2027-01-01T03:00:00Z");
+    expect(visaCutoverCacheControl(defaultCache, uruguay, uruguay)).toBe(defaultCache);
     expect(visaCutoverCacheControl("no-store", end - 5_000, end - 5_000)).toBe("no-store");
   });
 });
