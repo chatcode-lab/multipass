@@ -1184,10 +1184,14 @@ describe("official visa evidence", () => {
   });
 
   it("covers the reviewed Mongolia and Uzbekistan routes", () => {
-    const mongoliaPairs = evidenceRelationshipPairs(snapshot.manifest)
+    const mongoliaPairs = (asOf: string) => evidenceRelationshipPairs(snapshot.manifest, asOf)
       .filter(({ destination }) => destination.code === "MN");
 
-    expect(mongoliaPairs).toHaveLength(198);
+    expect(mongoliaPairs("2026-12-31")).toHaveLength(198);
+    const afterExpiry = mongoliaPairs("2027-01-01");
+    expect(afterExpiry).toHaveLength(164);
+    expect(afterExpiry).not.toContainEqual(expect.objectContaining({ passport: expect.objectContaining({ code: "GB" }), status: "visa_free" }));
+    expect(afterExpiry).toContainEqual(expect.objectContaining({ passport: expect.objectContaining({ code: "KR" }), status: "visa_free" }));
     expect(getVisaRelationshipEvidence("US", "MN", "visa_free").supportsCurrentStatus).toBe(true);
     expect(getVisaRelationshipEvidence("IN", "MN", "visa_on_arrival").supportsCurrentStatus).toBe(true);
     expect(getVisaRelationshipEvidence("KW", "MN", "evisa").supportsCurrentStatus).toBe(true);
@@ -2221,10 +2225,11 @@ describe("official visa evidence", () => {
   });
 
   it("maps Uruguay's current common-passport admission schedule without filling unsupported rows", () => {
-    const pairs = evidenceRelationshipPairs(snapshot.manifest)
+    const pairs = (asOf: string) => evidenceRelationshipPairs(snapshot.manifest, asOf)
       .filter(({ destination }) => destination.code === "UY");
 
-    expect(pairs).toHaveLength(199);
+    expect(pairs("2026-12-31")).toHaveLength(199);
+    expect(pairs("2027-01-01")).toHaveLength(198);
     expect(getVisaRelationshipEvidence("US", "UY", "visa_free").supportsCurrentStatus).toBe(true);
     expect(getVisaRelationshipEvidence("HK", "UY", "visa_free").supportsCurrentStatus).toBe(true);
     expect(getVisaRelationshipEvidence("MO", "UY", "visa_free").supportsCurrentStatus).toBe(true);
@@ -2556,12 +2561,14 @@ describe("official visa evidence", () => {
   });
 
   it("keeps Albania, Georgia, and Azerbaijan aligned to independently reviewed current schedules", () => {
-    const pairsFor = (destinationCode: string) => evidenceRelationshipPairs(snapshot.manifest)
+    const pairsFor = (destinationCode: string, asOf?: string) => evidenceRelationshipPairs(snapshot.manifest, asOf)
       .filter(({ destination }) => destination.code === destinationCode);
 
-    expect(pairsFor("AL")).toHaveLength(199);
+    expect(pairsFor("AL", "2026-12-31")).toHaveLength(199);
+    expect(pairsFor("AL", "2027-01-01")).toHaveLength(197);
     expect(getVisaRelationshipEvidence("BH", "AL", "evisa").supportsCurrentStatus).toBe(true);
-    expect(getVisaRelationshipEvidence("QA", "AL", "visa_free").supportsCurrentStatus).toBe(true);
+    expect(getVisaRelationshipEvidence("QA", "AL", "visa_free", "2026-12-31").supportsCurrentStatus).toBe(true);
+    expect(getVisaRelationshipEvidence("QA", "AL", "visa_free", "2027-01-01").supportsCurrentStatus).toBe(false);
     expect(getVisaRelationshipEvidence("GY", "AL", "visa_free").supportsCurrentStatus).toBe(true);
 
     expect(pairsFor("GE")).toHaveLength(197);
